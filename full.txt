@@ -1,0 +1,101 @@
+
+================================================================================
+Template-Driven Compliance Check: sample-nxos-good.txt
+Policy: Cisco NX-OS Security Hardening v2.0
+================================================================================
+
+Running Management Plane checks...
+Running Control Plane checks...
+Running Data Plane checks...
+
+================================================================================
+âŒ FAILED CHECKS (Require Immediate Attention)
+================================================================================
+
+ID         Severity   Check Name                               Status    
+--------------------------------------------------------------------------------
+NX-MP-005B MEDIUM     RADIUS Server Timeout                    âŒ
+  â””â”€ Pattern not found: ^radius-server timeout|radius-server host .* timeou
+NX-MP-009  MEDIUM     Console Session Timeout                  âŒ
+  â””â”€ Pattern not found: ^line console.*exec-timeout
+NX-MP-010  MEDIUM     VTY Session Timeout                      âŒ
+  â””â”€ Pattern not found: ^line vty.*exec-timeout
+NX-MP-021  HIGH       Management Access ACL                    âŒ
+  â””â”€ Pattern not found: ^ip access-list .+MGMT
+NX-MP-024  CRITICAL   Type-6 AAA Key Encryption                âŒ
+  â””â”€ Pattern not found: tacacs-server.+key 6|radius-server.+key 6
+NX-MP-025  HIGH       TACACS+ Over TLS 1.3                     âŒ
+  â””â”€ Pattern not found: tacacs-server.+use-tls
+NX-MP-026  HIGH       Advanced Password Hashing                âŒ
+  â””â”€ Pattern not found: username.+password [89]
+NX-MP-027  MEDIUM     Password Reuse Prevention                âŒ
+  â””â”€ Pattern not found: userpassphrase
+NX-MP-028  HIGH       CDP Disabled on Untrusted Interfaces     âŒ
+  â””â”€ Pattern not found: no cdp enable
+NX-MP-029  MEDIUM     LLDP Transmit Disabled on Untrusted Interfaces âŒ
+  â””â”€ Pattern not found: no lldp transmit
+NX-MP-030  MEDIUM     Console Logging Disabled                 âŒ
+  â””â”€ Pattern not found: no logging console
+NX-MP-031  MEDIUM     Monitor Logging Disabled                 âŒ
+  â””â”€ Pattern not found: no logging monitor
+NX-MP-032  HIGH       Logging to File Enabled                  âŒ
+  â””â”€ Pattern not found: ^logging logfile
+NX-MP-033  HIGH       SNMP Global Encryption Enforcement       âŒ
+  â””â”€ Pattern not found: ^snmp-server globalEnforcePriv
+NX-MP-034  HIGH       RADIUS Over TLS/DTLS                     âŒ
+  â””â”€ Pattern not found: radius-server.+use-tls
+NX-MP-035  HIGH       LDAP Over TLS                            âŒ
+  â””â”€ Pattern not found: ldap-server.+use-tls
+NX-MP-036  LOW        X.509 Certificate SSH Support            âŒ
+  â””â”€ Pattern not found: ssh certificate-map
+NX-CP-007  HIGH       BGP Authentication                       âŒ
+  â””â”€ Pattern not found: password.*neighbor
+NX-CP-008  MEDIUM     EIGRP Authentication                     âŒ
+  â””â”€ Pattern not found: ip authentication mode eigrp
+NX-CP-012  MEDIUM     IPv6 RA Guard                            âŒ
+  â””â”€ Pattern not found: ipv6 nd raguard
+NX-CP-013  MEDIUM     IPv6 Source Guard                        âŒ
+  â””â”€ Pattern not found: ipv6 source-guard
+NX-CP-014  MEDIUM     ICMP Redirects Disabled                  âŒ
+  â””â”€ Pattern not found: no ip redirects
+NX-CP-015  LOW        ICMP Unreachables Disabled               âŒ
+  â””â”€ Pattern not found: no ip unreachables
+NX-CP-016  MEDIUM     Proxy ARP Disabled                       âŒ
+  â””â”€ Pattern not found: no ip proxy-arp
+NX-DP-003  MEDIUM     Unused Ports Shutdown                    âŒ
+  â””â”€ Pattern not found: ^interface.*shutdown
+NX-DP-007  LOW        Private VLAN Configuration               âŒ
+  â””â”€ Pattern not found: private-vlan
+NX-DP-009  HIGH       IP Source Guard                          âŒ
+  â””â”€ Pattern not found: ip verify source dhcp-snooping-vlan
+NX-DP-010  LOW        QoS Feature                              âŒ
+  â””â”€ Pattern not found: ^feature qos
+NX-DP-011  HIGH       IP Source Routing Disabled               âŒ
+  â””â”€ Pattern not found: ^no ip source-route
+NX-DP-013  LOW        Classification ACLs Present              âŒ
+  â””â”€ Pattern not found: remark Classification|remark CLASSIFY
+NX-DP-014  LOW        MAC Packet Classification                âŒ
+  â””â”€ Pattern not found: mac packet-classify
+
+================================================================================
+ðŸ“Š COMPLIANCE SUMMARY
+================================================================================
+
+Overall Score: 181/291 (62.2%) - Grade: D
+
+Status          Count      Percentage     
+----------------------------------------
+âœ… Passed      39         55.7%
+âŒ Failed      31         44.3%
+âš ï¸  Warnings 0          0.0%
+Total           70         100.0%
+
+Severity        Failed     Warned     Passed    
+---------------------------------------------
+CRITICAL        1          0          6         
+HIGH            11         0          15        
+MEDIUM          13         0          14        
+LOW             6          0          4         
+
+================================================================================
+

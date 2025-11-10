@@ -1,0 +1,842 @@
+# Cisco NX-OS Device Hardening Compliance Policy Template
+# Based on: Cisco Nexus Security Best Practices
+# Version: 1.0
+# Description: Comprehensive security compliance checks for Nexus switches
+
+metadata:
+  policy_name: "Cisco NX-OS Security Hardening"
+  version: "1.0"
+  reference: "Cisco Nexus Security Best Practices & Hardening Guide"
+  last_updated: "2025-11-06"
+  platforms: ["Nexus 9000", "Nexus 7000", "Nexus 5000", "Nexus 3000"]
+
+# ============================================================================
+# MANAGEMENT PLANE SECURITY CHECKS
+# ============================================================================
+management_plane:
+  
+  # User Authentication and Access Control
+  - id: "NX-MP-001"
+    name: "Local User Authentication"
+    description: "Verify local user accounts are properly configured"
+    category: "User Management"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^username .+ password"
+    remediation: |
+      Configure local users with encrypted passwords:
+      switch(config)# username admin password 5 <encrypted-password> role network-admin
+    reference: "Management Plane > User Authentication"
+    
+  - id: "NX-MP-002"
+    name: "Password Strength Requirements"
+    description: "Verify password strength-check is enabled"
+    category: "Password Management"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^password strength-check"
+    remediation: |
+      Enable password strength checking:
+      switch(config)# password strength-check
+    reference: "Management Plane > Password Management"
+  
+  # AAA Configuration
+  - id: "NX-MP-003"
+    name: "AAA Authentication"
+    description: "Verify AAA authentication is configured"
+    category: "AAA Configuration"
+    severity: "CRITICAL"
+    check_type: "presence"
+    pattern: "^aaa authentication login"
+    remediation: |
+      Configure AAA authentication:
+      switch(config)# aaa authentication login default group tacacs+ local
+      switch(config)# aaa authentication login console group tacacs+ local
+    reference: "Management Plane > AAA"
+    
+  - id: "NX-MP-004"
+    name: "AAA Authorization Commands"
+    description: "Verify AAA authorization for commands is configured"
+    category: "AAA Configuration"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^aaa authorization commands"
+    remediation: |
+      Configure AAA command authorization:
+      switch(config)# aaa authorization commands default group tacacs+ local
+    reference: "Management Plane > AAA"
+    
+  - id: "NX-MP-005"
+    name: "AAA Accounting"
+    description: "Verify AAA accounting is configured"
+    category: "AAA Configuration"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^aaa accounting default"
+    remediation: |
+      Configure AAA accounting:
+      switch(config)# aaa accounting default group tacacs+
+    reference: "Management Plane > AAA"
+  
+  - id: "NX-MP-005A"
+    name: "TACACS+ Server Timeout"
+    description: "Verify TACACS+ server timeout is configured (3-10 seconds recommended)"
+    category: "AAA Configuration"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^tacacs-server timeout|tacacs-server host .* timeout"
+    remediation: |
+      Configure TACACS+ server timeout (global or per-server):
+      
+      Global timeout:
+      switch(config)# tacacs-server timeout 5
+      
+      Per-server timeout:
+      switch(config)# tacacs-server host 10.1.1.1 timeout 5
+      
+      Recommended value: 3-10 seconds
+      - Prevents long delays on server failures
+      - Ensures timely fallback to local authentication
+      - NX-OS default is 5 seconds if not configured
+      - Consider network latency in your environment
+    reference: "Management Plane > AAA"
+  
+  - id: "NX-MP-005B"
+    name: "RADIUS Server Timeout"
+    description: "Verify RADIUS server timeout is configured (3-10 seconds recommended)"
+    category: "AAA Configuration"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^radius-server timeout|radius-server host .* timeout"
+    remediation: |
+      Configure RADIUS server timeout (global or per-server):
+      
+      Global timeout:
+      switch(config)# radius-server timeout 5
+      
+      Per-server timeout:
+      switch(config)# radius-server host 10.1.1.1 timeout 5
+      
+      Recommended value: 3-10 seconds
+      - Prevents long delays on server failures
+      - Ensures timely fallback to local authentication
+      - NX-OS default is 5 seconds if not configured
+      - Consider network latency in your environment
+    reference: "Management Plane > AAA"
+  
+  # SSH Configuration
+  - id: "NX-MP-006"
+    name: "SSH Feature Enabled"
+    description: "Verify SSH feature is enabled"
+    category: "Secure Management"
+    severity: "CRITICAL"
+    check_type: "presence"
+    pattern: "^feature ssh"
+    remediation: |
+      Enable SSH:
+      switch(config)# feature ssh
+    reference: "Management Plane > SSH"
+    
+  - id: "NX-MP-007"
+    name: "SSH Key Configuration"
+    description: "Verify SSH key is generated"
+    category: "Secure Management"
+    severity: "CRITICAL"
+    check_type: "presence"
+    pattern: "^ssh key"
+    remediation: |
+      Generate SSH key:
+      switch(config)# ssh key rsa 2048
+    reference: "Management Plane > SSH"
+    
+  - id: "NX-MP-008"
+    name: "Telnet Feature Disabled"
+    description: "Verify telnet feature is disabled"
+    category: "Disable Unused Services"
+    severity: "CRITICAL"
+    check_type: "presence"
+    pattern: "^no feature telnet"
+    remediation: |
+      Disable telnet:
+      switch(config)# no feature telnet
+    reference: "Management Plane > Disable Insecure Protocols"
+  
+  # Console and VTY Security
+  - id: "NX-MP-009"
+    name: "Console Session Timeout"
+    description: "Verify console session timeout is configured"
+    category: "Session Management"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^line console.*exec-timeout"
+    remediation: |
+      Configure console timeout:
+      switch(config)# line console
+      switch(config-console)# exec-timeout 10
+    reference: "Management Plane > Console Security"
+    
+  - id: "NX-MP-010"
+    name: "VTY Session Timeout"
+    description: "Verify VTY session timeout is configured"
+    category: "Session Management"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^line vty.*exec-timeout"
+    remediation: |
+      Configure VTY timeout:
+      switch(config)# line vty
+      switch(config-line)# exec-timeout 10
+    reference: "Management Plane > VTY Security"
+  
+  # SNMP Configuration
+  - id: "NX-MP-011"
+    name: "SNMPv3 Configuration"
+    description: "Verify SNMPv3 is configured (if SNMP is used)"
+    category: "SNMP Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^snmp-server user .+ auth"
+    remediation: |
+      Configure SNMPv3:
+      switch(config)# snmp-server user admin network-admin auth sha <password> priv aes-128 <priv-password>
+    reference: "Management Plane > SNMP"
+    
+  - id: "NX-MP-012"
+    name: "SNMP Community Strings"
+    description: "Verify no default SNMP community strings (public/private)"
+    category: "SNMP Security"
+    severity: "CRITICAL"
+    check_type: "absence"
+    pattern: "snmp-server community (public|private)"
+    remediation: |
+      Remove default SNMP communities:
+      switch(config)# no snmp-server community public
+      switch(config)# no snmp-server community private
+    reference: "Management Plane > SNMP"
+  
+  # Logging Configuration
+  - id: "NX-MP-013"
+    name: "Logging to Remote Server"
+    description: "Verify logging to remote syslog server is configured"
+    category: "Logging"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^logging server"
+    remediation: |
+      Configure remote logging:
+      switch(config)# logging server <syslog-server> 6
+    reference: "Management Plane > Logging"
+    
+  - id: "NX-MP-014"
+    name: "Logging Source Interface"
+    description: "Verify logging source interface is configured"
+    category: "Logging"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^logging source-interface"
+    remediation: |
+      Configure logging source interface:
+      switch(config)# logging source-interface loopback0
+    reference: "Management Plane > Logging"
+    
+  - id: "NX-MP-015"
+    name: "Logging Timestamp"
+    description: "Verify logging timestamp is configured"
+    category: "Logging"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^logging timestamp"
+    remediation: |
+      Configure logging timestamp:
+      switch(config)# logging timestamp milliseconds
+    reference: "Management Plane > Logging"
+    
+  - id: "NX-MP-016"
+    name: "Logging Level"
+    description: "Verify appropriate logging level is configured"
+    category: "Logging"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^logging level"
+    remediation: |
+      Configure logging level:
+      switch(config)# logging level local7 6
+    reference: "Management Plane > Logging"
+  
+  # NTP Configuration
+  - id: "NX-MP-017"
+    name: "NTP Feature Enabled"
+    description: "Verify NTP feature is enabled"
+    category: "Time Synchronization"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^feature ntp"
+    remediation: |
+      Enable NTP:
+      switch(config)# feature ntp
+    reference: "Management Plane > NTP"
+    
+  - id: "NX-MP-018"
+    name: "NTP Server Configuration"
+    description: "Verify NTP server is configured"
+    category: "Time Synchronization"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^ntp server"
+    remediation: |
+      Configure NTP server:
+      switch(config)# ntp server <ntp-server> use-vrf management
+    reference: "Management Plane > NTP"
+    
+  - id: "NX-MP-019"
+    name: "NTP Authentication"
+    description: "Verify NTP authentication is configured"
+    category: "Time Synchronization"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^ntp authenticate"
+    remediation: |
+      Configure NTP authentication:
+      switch(config)# ntp authenticate
+      switch(config)# ntp authentication-key 1 md5 <key>
+      switch(config)# ntp trusted-key 1
+      switch(config)# ntp server <server> key 1
+    reference: "Management Plane > NTP"
+  
+  # Banner Configuration
+  - id: "NX-MP-020"
+    name: "Login Banner"
+    description: "Verify login banner is configured"
+    category: "Legal Notice"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^banner motd"
+    remediation: |
+      Configure login banner:
+      switch(config)# banner motd #
+      Unauthorized access prohibited.
+      #
+    reference: "Management Plane > Banner"
+  
+  # Access Control Lists
+  - id: "NX-MP-021"
+    name: "Management Access ACL"
+    description: "Verify ACL restricting management access is configured"
+    category: "Access Control"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^ip access-list .+MGMT"
+    remediation: |
+      Configure management ACL:
+      switch(config)# ip access-list MGMT-ACCESS
+      switch(config-acl)# permit tcp <mgmt-network> any eq 22
+      switch(config)# line vty
+      switch(config-line)# access-class MGMT-ACCESS in
+    reference: "Management Plane > Access Control"
+  
+  # Role-Based Access Control
+  - id: "NX-MP-022"
+    name: "Custom User Roles"
+    description: "Verify custom user roles are defined (not using default only)"
+    category: "RBAC"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^role name"
+    remediation: |
+      Define custom roles:
+      switch(config)# role name network-operator
+      switch(config-role)# rule 1 permit command show
+    reference: "Management Plane > RBAC"
+  
+  # Secure Copy (SCP)
+  - id: "NX-MP-023"
+    name: "SCP Server Feature"
+    description: "Verify SCP server is enabled for secure file transfer"
+    category: "Secure File Transfer"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^feature scp-server"
+    remediation: |
+      Enable SCP server:
+      switch(config)# feature scp-server
+    reference: "Management Plane > Secure File Transfer"
+
+# ============================================================================
+# CONTROL PLANE SECURITY CHECKS
+# ============================================================================
+control_plane:
+  
+  # Control Plane Policing (CoPP)
+  - id: "NX-CP-001"
+    name: "CoPP Policy Applied"
+    description: "Verify Control Plane Policing is configured"
+    category: "Control Plane Protection"
+    severity: "CRITICAL"
+    check_type: "presence"
+    pattern: "^copp profile"
+    remediation: |
+      Configure CoPP:
+      switch(config)# copp profile strict
+      Or create custom CoPP policy:
+      switch(config)# policy-map type control-plane copp-policy
+    reference: "Control Plane > CoPP"
+    
+  - id: "NX-CP-002"
+    name: "CoPP Strict Profile"
+    description: "Verify strict CoPP profile is used"
+    category: "Control Plane Protection"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^copp profile strict"
+    remediation: |
+      Apply strict CoPP profile:
+      switch(config)# copp profile strict
+    reference: "Control Plane > CoPP"
+  
+  # Spanning Tree Security
+  - id: "NX-CP-003"
+    name: "BPDU Guard"
+    description: "Verify BPDU Guard is enabled on access ports"
+    category: "Spanning Tree"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "spanning-tree port type edge bpduguard"
+    remediation: |
+      Enable BPDU Guard:
+      switch(config)# spanning-tree port type edge bpduguard default
+      Or per interface:
+      switch(config-if)# spanning-tree bpduguard enable
+    reference: "Control Plane > Spanning Tree Security"
+    
+  - id: "NX-CP-004"
+    name: "BPDU Filter"
+    description: "Verify BPDU Filter is configured appropriately"
+    category: "Spanning Tree"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "spanning-tree port type edge bpdufilter"
+    remediation: |
+      Enable BPDU Filter on edge ports:
+      switch(config)# spanning-tree port type edge bpdufilter default
+    reference: "Control Plane > Spanning Tree Security"
+    
+  - id: "NX-CP-005"
+    name: "Root Guard"
+    description: "Verify Root Guard is configured on uplink ports"
+    category: "Spanning Tree"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "spanning-tree guard root"
+    remediation: |
+      Enable Root Guard on uplinks:
+      switch(config-if)# spanning-tree guard root
+    reference: "Control Plane > Spanning Tree Security"
+  
+  # Routing Protocol Security
+  - id: "NX-CP-006"
+    name: "OSPF Authentication"
+    description: "Verify OSPF authentication is configured"
+    category: "Routing Protocol Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "ip ospf authentication message-digest"
+    remediation: |
+      Configure OSPF authentication:
+      switch(config-if)# ip ospf authentication message-digest
+      switch(config-if)# ip ospf message-digest-key 1 md5 <password>
+    reference: "Control Plane > OSPF"
+    
+  - id: "NX-CP-007"
+    name: "BGP Authentication"
+    description: "Verify BGP neighbor authentication is configured"
+    category: "Routing Protocol Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "password.*neighbor"
+    remediation: |
+      Configure BGP authentication:
+      switch(config-router)# neighbor <ip> password <password>
+    reference: "Control Plane > BGP"
+    
+  - id: "NX-CP-008"
+    name: "EIGRP Authentication"
+    description: "Verify EIGRP authentication is configured"
+    category: "Routing Protocol Security"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "ip authentication mode eigrp"
+    remediation: |
+      Configure EIGRP authentication:
+      switch(config-if)# ip authentication mode eigrp 1 md5
+      switch(config-if)# ip authentication key-chain eigrp 1 <keychain>
+    reference: "Control Plane > EIGRP"
+  
+  # ARP Security
+  - id: "NX-CP-009"
+    name: "Dynamic ARP Inspection"
+    description: "Verify Dynamic ARP Inspection (DAI) is configured"
+    category: "ARP Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^ip arp inspection vlan"
+    remediation: |
+      Enable DAI:
+      switch(config)# ip arp inspection vlan <vlan-range>
+      switch(config-if)# ip arp inspection trust
+    reference: "Control Plane > ARP Security"
+    
+  - id: "NX-CP-010"
+    name: "ARP Timeout"
+    description: "Verify ARP timeout is configured appropriately"
+    category: "ARP Security"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^ip arp timeout"
+    remediation: |
+      Configure ARP timeout:
+      switch(config)# ip arp timeout 300
+    reference: "Control Plane > ARP Security"
+  
+  # DHCP Security
+  - id: "NX-CP-011"
+    name: "DHCP Snooping"
+    description: "Verify DHCP snooping is enabled"
+    category: "DHCP Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^ip dhcp snooping"
+    remediation: |
+      Enable DHCP snooping:
+      switch(config)# ip dhcp snooping
+      switch(config)# ip dhcp snooping vlan <vlan-range>
+    reference: "Control Plane > DHCP Security"
+  
+  # First Hop Security
+  - id: "NX-CP-012"
+    name: "IPv6 RA Guard"
+    description: "Verify IPv6 RA Guard is configured"
+    category: "IPv6 Security"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "ipv6 nd raguard"
+    remediation: |
+      Configure IPv6 RA Guard:
+      switch(config)# ipv6 nd raguard policy HOST-POLICY
+      switch(config-nd-raguard)# device-role host
+    reference: "Control Plane > IPv6 Security"
+    
+  - id: "NX-CP-013"
+    name: "IPv6 Source Guard"
+    description: "Verify IPv6 Source Guard is configured"
+    category: "IPv6 Security"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "ipv6 source-guard"
+    remediation: |
+      Configure IPv6 Source Guard:
+      switch(config-if)# ipv6 source-guard attach-policy <policy>
+    reference: "Control Plane > IPv6 Security"
+
+# ============================================================================
+# DATA PLANE SECURITY CHECKS
+# ============================================================================
+data_plane:
+  
+  # Port Security
+  - id: "NX-DP-001"
+    name: "Port Security"
+    description: "Verify port security is configured on access ports"
+    category: "Port Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "switchport port-security"
+    remediation: |
+      Configure port security:
+      switch(config)# feature port-security
+      switch(config-if)# switchport port-security
+      switch(config-if)# switchport port-security maximum 2
+      switch(config-if)# switchport port-security violation shutdown
+    reference: "Data Plane > Port Security"
+    
+  - id: "NX-DP-002"
+    name: "Port Security Feature"
+    description: "Verify port security feature is enabled globally"
+    category: "Port Security"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "^feature port-security"
+    remediation: |
+      Enable port security feature:
+      switch(config)# feature port-security
+    reference: "Data Plane > Port Security"
+  
+  # Interface Security
+  - id: "NX-DP-003"
+    name: "Unused Ports Shutdown"
+    description: "Verify unused ports are administratively down"
+    category: "Interface Security"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^interface.*shutdown"
+    remediation: |
+      Shutdown unused ports:
+      switch(config)# interface Ethernet1/1
+      switch(config-if)# shutdown
+    reference: "Data Plane > Interface Security"
+    
+  - id: "NX-DP-004"
+    name: "Interface Descriptions"
+    description: "Verify interfaces have descriptions"
+    category: "Documentation"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "description"
+    remediation: |
+      Add interface descriptions:
+      switch(config-if)# description <description>
+    reference: "Data Plane > Documentation"
+  
+  # Storm Control
+  - id: "NX-DP-005"
+    name: "Broadcast Storm Control"
+    description: "Verify broadcast storm control is configured"
+    category: "Storm Control"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "storm-control broadcast"
+    remediation: |
+      Configure storm control:
+      switch(config-if)# storm-control broadcast level 10
+    reference: "Data Plane > Storm Control"
+    
+  - id: "NX-DP-006"
+    name: "Multicast Storm Control"
+    description: "Verify multicast storm control is configured"
+    category: "Storm Control"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "storm-control multicast"
+    remediation: |
+      Configure multicast storm control:
+      switch(config-if)# storm-control multicast level 10
+    reference: "Data Plane > Storm Control"
+  
+  # Private VLANs
+  - id: "NX-DP-007"
+    name: "Private VLAN Configuration"
+    description: "Verify Private VLANs are used for isolation"
+    category: "VLAN Security"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "private-vlan"
+    remediation: |
+      Configure Private VLANs:
+      switch(config)# feature private-vlan
+      switch(config)# vlan 100
+      switch(config-vlan)# private-vlan primary
+      switch(config-vlan)# private-vlan association 101
+    reference: "Data Plane > VLAN Security"
+  
+  # Unicast Reverse Path Forwarding
+  - id: "NX-DP-008"
+    name: "Unicast RPF"
+    description: "Verify Unicast RPF is configured on Layer 3 interfaces"
+    category: "Anti-Spoofing"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "ip verify unicast source reachable-via"
+    remediation: |
+      Configure Unicast RPF:
+      switch(config-if)# ip verify unicast source reachable-via rx
+    reference: "Data Plane > Anti-Spoofing"
+  
+  # IP Source Guard
+  - id: "NX-DP-009"
+    name: "IP Source Guard"
+    description: "Verify IP Source Guard is configured"
+    category: "Anti-Spoofing"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "ip verify source dhcp-snooping-vlan"
+    remediation: |
+      Configure IP Source Guard:
+      switch(config-if)# ip verify source dhcp-snooping-vlan
+    reference: "Data Plane > Anti-Spoofing"
+  
+  # Quality of Service (QoS)
+  - id: "NX-DP-010"
+    name: "QoS Feature"
+    description: "Verify QoS feature is enabled if needed"
+    category: "QoS"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^feature qos"
+    remediation: |
+      Enable QoS feature:
+      switch(config)# feature qos
+    reference: "Data Plane > QoS"
+
+# ============================================================================
+# NEXUS-SPECIFIC FEATURES
+# ============================================================================
+nexus_specific:
+  
+  # VPC Configuration
+  - id: "NX-NS-001"
+    name: "VPC Domain Configuration"
+    description: "Verify vPC domain is properly configured"
+    category: "High Availability"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^vpc domain"
+    remediation: |
+      Configure vPC domain:
+      switch(config)# vpc domain 1
+      switch(config-vpc-domain)# peer-keepalive destination <peer-ip>
+    reference: "Nexus Specific > vPC"
+    
+  - id: "NX-NS-002"
+    name: "VPC Peer-Keepalive"
+    description: "Verify vPC peer-keepalive is configured"
+    category: "High Availability"
+    severity: "HIGH"
+    check_type: "presence"
+    pattern: "peer-keepalive destination"
+    remediation: |
+      Configure peer-keepalive:
+      switch(config-vpc-domain)# peer-keepalive destination <ip> source <ip> vrf management
+    reference: "Nexus Specific > vPC"
+  
+  # Virtual Device Context (VDC) - For 7K
+  - id: "NX-NS-003"
+    name: "VDC Resource Allocation"
+    description: "Verify VDC resources are properly allocated"
+    category: "Resource Management"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^vdc"
+    remediation: |
+      Configure VDC (Nexus 7K):
+      switch(config)# vdc <name>
+      switch(config-vdc)# limit-resource <resource> minimum <value>
+    reference: "Nexus Specific > VDC"
+  
+  # Fabric Extender (FEX)
+  - id: "NX-NS-004"
+    name: "FEX Feature"
+    description: "Verify FEX feature is enabled if using FEX"
+    category: "Fabric Extender"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^feature fex"
+    remediation: |
+      Enable FEX feature:
+      switch(config)# feature fex
+    reference: "Nexus Specific > FEX"
+  
+  # VXLAN/EVPN (Nexus 9K)
+  - id: "NX-NS-005"
+    name: "VXLAN Feature"
+    description: "Verify VXLAN is properly configured if used"
+    category: "Overlay Networking"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^feature nv overlay"
+    remediation: |
+      Enable VXLAN:
+      switch(config)# feature nv overlay
+      switch(config)# feature vn-segment-vlan-based
+    reference: "Nexus Specific > VXLAN"
+  
+  # System Health
+  - id: "NX-NS-006"
+    name: "Hardware Watchdog"
+    description: "Verify hardware watchdog timeout is configured"
+    category: "System Health"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "^hardware profile tcam"
+    remediation: |
+      Configure hardware profiles appropriately based on deployment
+    reference: "Nexus Specific > System Health"
+
+# ============================================================================
+# MONITORING AND MAINTENANCE
+# ============================================================================
+monitoring:
+  
+  # SPAN/ERSPAN
+  - id: "NX-MON-001"
+    name: "SPAN Session Configuration"
+    description: "Verify SPAN/ERSPAN sessions for monitoring"
+    category: "Traffic Monitoring"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^monitor session"
+    remediation: |
+      Configure SPAN:
+      switch(config)# monitor session 1
+      switch(config-monitor)# source interface Ethernet1/1
+      switch(config-monitor)# destination interface Ethernet1/2
+    reference: "Monitoring > SPAN"
+  
+  # Call-Home
+  - id: "NX-MON-002"
+    name: "Call-Home Configuration"
+    description: "Verify Call-Home is configured for proactive support"
+    category: "Proactive Monitoring"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^callhome"
+    remediation: |
+      Configure Call-Home:
+      switch(config)# callhome
+      switch(config-callhome)# email-contact admin@company.com
+    reference: "Monitoring > Call-Home"
+  
+  # Smart Call-Home
+  - id: "NX-MON-003"
+    name: "Smart Call-Home"
+    description: "Verify Smart Call-Home is configured"
+    category: "Proactive Monitoring"
+    severity: "LOW"
+    check_type: "presence"
+    pattern: "^feature smartlicense"
+    remediation: |
+      Enable Smart Licensing:
+      switch(config)# feature smartlicense
+    reference: "Monitoring > Smart Call-Home"
+  
+  # Configuration Backup
+  - id: "NX-MON-004"
+    name: "Configuration Checkpoints"
+    description: "Verify automatic checkpoint creation"
+    category: "Configuration Management"
+    severity: "MEDIUM"
+    check_type: "presence"
+    pattern: "checkpoint"
+    remediation: |
+      Create checkpoints before changes:
+      switch# checkpoint <name>
+      
+      Schedule automatic checkpoints:
+      switch(config)# scheduler aaa-authentication password <password>
+      switch(config)# scheduler job name backup-config
+      switch(config-job)# checkpoint file bootflash:backup-config
+    reference: "Monitoring > Configuration Management"
+
+# ============================================================================
+# SCORING SYSTEM WEIGHTS
+# ============================================================================
+scoring:
+  weights:
+    CRITICAL: 10
+    HIGH: 5
+    MEDIUM: 3
+    LOW: 1
+  
+  thresholds:
+    excellent: 95
+    good: 85
+    fair: 75
+    poor: 60

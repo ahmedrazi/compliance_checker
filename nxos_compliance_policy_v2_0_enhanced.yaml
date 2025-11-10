@@ -1,0 +1,1816 @@
+metadata:
+  policy_name: Cisco NX-OS Security Hardening
+  version: '2.0'
+  reference: Cisco Nexus Security Best Practices & Cisco NX-OS Software Hardening
+    Guide (Sep 2025)
+  last_updated: '2025-11-09'
+  platforms:
+  - Nexus 9000
+  - Nexus 7000
+  - Nexus 5000
+  - Nexus 3000
+management_plane:
+- id: NX-MP-001
+  name: Local User Authentication
+  description: Verify local user accounts are properly configured
+  category: User Management
+  severity: HIGH
+  check_type: presence
+  pattern: ^username .+ password
+  remediation: 'Configure local users with encrypted passwords:
+
+    switch(config)# username admin password 5 <encrypted-password> role network-admin
+
+    '
+  reference: Management Plane > User Authentication
+- id: NX-MP-002
+  name: Password Strength Requirements
+  description: Verify password strength-check is enabled
+  category: Password Management
+  severity: HIGH
+  check_type: presence
+  pattern: ^password strength-check
+  remediation: 'Enable password strength checking:
+
+    switch(config)# password strength-check
+
+    '
+  reference: Management Plane > Password Management
+- id: NX-MP-003
+  name: AAA Authentication
+  description: Verify AAA authentication is configured
+  category: AAA Configuration
+  severity: CRITICAL
+  check_type: presence
+  pattern: ^aaa authentication login
+  remediation: 'Configure AAA authentication:
+
+    switch(config)# aaa authentication login default group tacacs+ local
+
+    switch(config)# aaa authentication login console group tacacs+ local
+
+    '
+  reference: Management Plane > AAA
+- id: NX-MP-004
+  name: AAA Authorization Commands
+  description: Verify AAA authorization for commands is configured
+  category: AAA Configuration
+  severity: HIGH
+  check_type: presence
+  pattern: ^aaa authorization commands
+  remediation: 'Configure AAA command authorization:
+
+    switch(config)# aaa authorization commands default group tacacs+ local
+
+    '
+  reference: Management Plane > AAA
+- id: NX-MP-005
+  name: AAA Accounting
+  description: Verify AAA accounting is configured
+  category: AAA Configuration
+  severity: HIGH
+  check_type: presence
+  pattern: ^aaa accounting default
+  remediation: 'Configure AAA accounting:
+
+    switch(config)# aaa accounting default group tacacs+
+
+    '
+  reference: Management Plane > AAA
+- id: NX-MP-005A
+  name: TACACS+ Server Timeout
+  description: Verify TACACS+ server timeout is configured (3-10 seconds recommended)
+  category: AAA Configuration
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^tacacs-server timeout|tacacs-server host .* timeout
+  remediation: 'Configure TACACS+ server timeout (global or per-server):
+
+
+    Global timeout:
+
+    switch(config)# tacacs-server timeout 5
+
+
+    Per-server timeout:
+
+    switch(config)# tacacs-server host 10.1.1.1 timeout 5
+
+
+    Recommended value: 3-10 seconds
+
+    - Prevents long delays on server failures
+
+    - Ensures timely fallback to local authentication
+
+    - NX-OS default is 5 seconds if not configured
+
+    - Consider network latency in your environment
+
+    '
+  reference: Management Plane > AAA
+- id: NX-MP-005B
+  name: RADIUS Server Timeout
+  description: Verify RADIUS server timeout is configured (3-10 seconds recommended)
+  category: AAA Configuration
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^radius-server timeout|radius-server host .* timeout
+  remediation: 'Configure RADIUS server timeout (global or per-server):
+
+
+    Global timeout:
+
+    switch(config)# radius-server timeout 5
+
+
+    Per-server timeout:
+
+    switch(config)# radius-server host 10.1.1.1 timeout 5
+
+
+    Recommended value: 3-10 seconds
+
+    - Prevents long delays on server failures
+
+    - Ensures timely fallback to local authentication
+
+    - NX-OS default is 5 seconds if not configured
+
+    - Consider network latency in your environment
+
+    '
+  reference: Management Plane > AAA
+- id: NX-MP-006
+  name: SSH Feature Enabled
+  description: Verify SSH feature is enabled
+  category: Secure Management
+  severity: CRITICAL
+  check_type: presence
+  pattern: ^feature ssh
+  remediation: 'Enable SSH:
+
+    switch(config)# feature ssh
+
+    '
+  reference: Management Plane > SSH
+- id: NX-MP-007
+  name: SSH Key Configuration
+  description: Verify SSH key is generated
+  category: Secure Management
+  severity: CRITICAL
+  check_type: presence
+  pattern: ^ssh key
+  remediation: 'Generate SSH key:
+
+    switch(config)# ssh key rsa 2048
+
+    '
+  reference: Management Plane > SSH
+- id: NX-MP-008
+  name: Telnet Feature Disabled
+  description: Verify telnet feature is disabled
+  category: Disable Unused Services
+  severity: CRITICAL
+  check_type: presence
+  pattern: ^no feature telnet
+  remediation: 'Disable telnet:
+
+    switch(config)# no feature telnet
+
+    '
+  reference: Management Plane > Disable Insecure Protocols
+- id: NX-MP-009
+  name: Console Session Timeout
+  description: Verify console session timeout is configured
+  category: Session Management
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^line console.*exec-timeout
+  remediation: 'Configure console timeout:
+
+    switch(config)# line console
+
+    switch(config-console)# exec-timeout 10
+
+    '
+  reference: Management Plane > Console Security
+- id: NX-MP-010
+  name: VTY Session Timeout
+  description: Verify VTY session timeout is configured
+  category: Session Management
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^line vty.*exec-timeout
+  remediation: 'Configure VTY timeout:
+
+    switch(config)# line vty
+
+    switch(config-line)# exec-timeout 10
+
+    '
+  reference: Management Plane > VTY Security
+- id: NX-MP-011
+  name: SNMPv3 Configuration
+  description: Verify SNMPv3 is configured (if SNMP is used)
+  category: SNMP Security
+  severity: HIGH
+  check_type: presence
+  pattern: ^snmp-server user .+ auth
+  remediation: 'Configure SNMPv3:
+
+    switch(config)# snmp-server user admin network-admin auth sha <password> priv
+    aes-128 <priv-password>
+
+    '
+  reference: Management Plane > SNMP
+- id: NX-MP-012
+  name: SNMP Community Strings
+  description: Verify no default SNMP community strings (public/private)
+  category: SNMP Security
+  severity: CRITICAL
+  check_type: absence
+  pattern: snmp-server community (public|private)
+  remediation: 'Remove default SNMP communities:
+
+    switch(config)# no snmp-server community public
+
+    switch(config)# no snmp-server community private
+
+    '
+  reference: Management Plane > SNMP
+- id: NX-MP-013
+  name: Logging to Remote Server
+  description: Verify logging to remote syslog server is configured
+  category: Logging
+  severity: HIGH
+  check_type: presence
+  pattern: ^logging server
+  remediation: 'Configure remote logging:
+
+    switch(config)# logging server <syslog-server> 6
+
+    '
+  reference: Management Plane > Logging
+- id: NX-MP-014
+  name: Logging Source Interface
+  description: Verify logging source interface is configured
+  category: Logging
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^logging source-interface
+  remediation: 'Configure logging source interface:
+
+    switch(config)# logging source-interface loopback0
+
+    '
+  reference: Management Plane > Logging
+- id: NX-MP-015
+  name: Logging Timestamp
+  description: Verify logging timestamp is configured
+  category: Logging
+  severity: LOW
+  check_type: presence
+  pattern: ^logging timestamp
+  remediation: 'Configure logging timestamp:
+
+    switch(config)# logging timestamp milliseconds
+
+    '
+  reference: Management Plane > Logging
+- id: NX-MP-016
+  name: Logging Level
+  description: Verify appropriate logging level is configured
+  category: Logging
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^logging level
+  remediation: 'Configure logging level:
+
+    switch(config)# logging level local7 6
+
+    '
+  reference: Management Plane > Logging
+- id: NX-MP-017
+  name: NTP Feature Enabled
+  description: Verify NTP feature is enabled
+  category: Time Synchronization
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^feature ntp
+  remediation: 'Enable NTP:
+
+    switch(config)# feature ntp
+
+    '
+  reference: Management Plane > NTP
+- id: NX-MP-018
+  name: NTP Server Configuration
+  description: Verify NTP server is configured
+  category: Time Synchronization
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^ntp server
+  remediation: 'Configure NTP server:
+
+    switch(config)# ntp server <ntp-server> use-vrf management
+
+    '
+  reference: Management Plane > NTP
+- id: NX-MP-019
+  name: NTP Authentication
+  description: Verify NTP authentication is configured
+  category: Time Synchronization
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^ntp authenticate
+  remediation: 'Configure NTP authentication:
+
+    switch(config)# ntp authenticate
+
+    switch(config)# ntp authentication-key 1 md5 <key>
+
+    switch(config)# ntp trusted-key 1
+
+    switch(config)# ntp server <server> key 1
+
+    '
+  reference: Management Plane > NTP
+- id: NX-MP-020
+  name: Login Banner
+  description: Verify login banner is configured
+  category: Legal Notice
+  severity: LOW
+  check_type: presence
+  pattern: ^banner motd
+  remediation: 'Configure login banner:
+
+    switch(config)# banner motd #
+
+    Unauthorized access prohibited.
+
+    #
+
+    '
+  reference: Management Plane > Banner
+- id: NX-MP-021
+  name: Management Access ACL
+  description: Verify ACL restricting management access is configured
+  category: Access Control
+  severity: HIGH
+  check_type: presence
+  pattern: ^ip access-list .+MGMT
+  remediation: 'Configure management ACL:
+
+    switch(config)# ip access-list MGMT-ACCESS
+
+    switch(config-acl)# permit tcp <mgmt-network> any eq 22
+
+    switch(config)# line vty
+
+    switch(config-line)# access-class MGMT-ACCESS in
+
+    '
+  reference: Management Plane > Access Control
+- id: NX-MP-022
+  name: Custom User Roles
+  description: Verify custom user roles are defined (not using default only)
+  category: RBAC
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^role name
+  remediation: 'Define custom roles:
+
+    switch(config)# role name network-operator
+
+    switch(config-role)# rule 1 permit command show
+
+    '
+  reference: Management Plane > RBAC
+- id: NX-MP-023
+  name: SCP Server Feature
+  description: Verify SCP server is enabled for secure file transfer
+  category: Secure File Transfer
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^feature scp-server
+  remediation: 'Enable SCP server:
+
+    switch(config)# feature scp-server
+
+    '
+  reference: Management Plane > Secure File Transfer
+- id: NX-MP-024
+  name: Type-6 AAA Key Encryption
+  description: Verify Type-6 encryption is used for TACACS/RADIUS keys (stronger than
+    Type-7)
+  category: AAA Configuration
+  severity: CRITICAL
+  check_type: presence
+  pattern: tacacs-server.+key 6|radius-server.+key 6
+  remediation: 'Configure Type-6 encryption for AAA keys:
+
+
+    First, configure master key:
+
+    switch(config)# key config-key ascii <master-key>
+
+
+    Then configure Type-6 keys:
+
+    switch(config)# tacacs-server host <server> key 6 <key>
+
+    switch(config)# radius-server host <server> key 6 <key>
+
+
+    Type-6 is highly recommended over default Type-7 encryption.
+
+    Requires master key configuration first.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > AAA Configuration
+- id: NX-MP-025
+  name: TACACS+ Over TLS 1.3
+  description: Verify TACACS+ uses TLS 1.3 for secure communication (NX-OS 10.6+)
+  category: AAA Configuration
+  severity: HIGH
+  check_type: presence
+  pattern: tacacs-server.+use-tls
+  remediation: 'Configure TACACS+ over TLS 1.3 (NX-OS 10.6+):
+
+
+    switch(config)# tacacs-server host <server> use-tls
+
+
+    Note: Requires Cisco ISE 3.4 Patch 2 or later
+
+    TACACS+ versions before TLS 1.3 use MD5 and are obsolete.
+
+    Cisco strongly recommends implementing TACACS+ over TLS 1.3.
+
+
+    For more info: Configure TACACS+ over TLS 1.3 on Nexus with ISE
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > TACACS+ Over TLS 1.3
+- id: NX-MP-026
+  name: Advanced Password Hashing
+  description: Verify Type 8 or Type 9 password encryption is used with PBKDF2/SCRYPT
+  category: Password Management
+  severity: HIGH
+  check_type: presence
+  pattern: username.+password [89]
+  remediation: 'Configure Type 8 or Type 9 passwords:
+
+
+    switch(config)# username admin password 8 <password-with-pbkdf2>
+
+    or
+
+    switch(config)# username admin password 9 <password-with-scrypt>
+
+
+    Type 8 uses PBKDF2, Type 9 uses SCRYPT
+
+    Default SHA256 uses 5000 iterations of 64-bit SALT
+
+    Types 8/9 must be explicitly enabled through configuration
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Password Management
+- id: NX-MP-027
+  name: Password Reuse Prevention
+  description: Verify password reuse is restricted
+  category: Password Management
+  severity: MEDIUM
+  check_type: presence
+  pattern: userpassphrase
+  remediation: 'Configure password reuse restriction:
+
+
+    switch(config)# userpassphrase <min-unique>
+
+
+    Specifies count of unique passwords required before reuse
+
+    Recommended: 5-10 unique passwords
+
+
+    Example:
+
+    switch(config)# userpassphrase 5
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Password Security
+- id: NX-MP-028
+  name: CDP Disabled on Untrusted Interfaces
+  description: Verify CDP is disabled globally or on untrusted interfaces
+  category: Discovery Protocol Security
+  severity: HIGH
+  check_type: presence
+  pattern: no cdp enable
+  remediation: 'Disable CDP globally or per-interface:
+
+
+    Global disable (recommended):
+
+    switch(config)# no cdp enable
+
+
+    Per-interface disable:
+
+    switch(config-if)# no cdp enable
+
+
+    CDP is enabled by default and can be exploited for:
+
+    - Network reconnaissance
+
+    - Network mapping
+
+    - Device information disclosure
+
+
+    Disable on all interfaces connected to untrusted networks!
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Discovery Protocol Security
+- id: NX-MP-029
+  name: LLDP Transmit Disabled on Untrusted Interfaces
+  description: Verify LLDP transmit is disabled on access/untrusted ports
+  category: Discovery Protocol Security
+  severity: MEDIUM
+  check_type: presence
+  pattern: no lldp transmit
+  remediation: 'Disable LLDP on untrusted interfaces:
+
+
+    switch(config-if)# no lldp transmit
+
+    switch(config-if)# no lldp receive
+
+
+    Or disable globally:
+
+    switch(config)# no feature lldp
+
+
+    LLDP has same security concerns as CDP:
+
+    - Can be exploited for reconnaissance
+
+    - Network mapping by attackers
+
+    - Device information disclosure
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Discovery Protocol Security
+- id: NX-MP-030
+  name: Console Logging Disabled
+  description: Verify logging to console is disabled (can elevate CPU load)
+  category: Logging Best Practices
+  severity: MEDIUM
+  check_type: presence
+  pattern: no logging console
+  remediation: 'Disable console logging:
+
+
+    switch(config)# no logging console
+
+
+    Console logging can elevate CPU load and is not recommended.
+
+    Use logging to file or remote syslog instead.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Logging Best Practices
+- id: NX-MP-031
+  name: Monitor Logging Disabled
+  description: Verify logging to monitor sessions is disabled
+  category: Logging Best Practices
+  severity: MEDIUM
+  check_type: presence
+  pattern: no logging monitor
+  remediation: 'Disable monitor session logging:
+
+
+    switch(config)# no logging monitor
+
+
+    Enable only temporarily for troubleshooting, then disable.
+
+    Monitor logging elevates CPU load unnecessarily.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Logging Best Practices
+- id: NX-MP-032
+  name: Logging to File Enabled
+  description: Verify buffered logging to file is configured
+  category: Logging Best Practices
+  severity: HIGH
+  check_type: presence
+  pattern: ^logging logfile
+  remediation: 'Configure logging to file:
+
+
+    switch(config)# logging logfile messages 6 size 16384
+
+
+    Benefits:
+
+    - Prevents CPU load from console/monitor logging
+
+    - Persistent storage (logflash:)
+
+    - Can be reviewed with show logging
+
+    - Recommended over console/monitor logging
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Logging to File
+- id: NX-MP-033
+  name: SNMP Global Encryption Enforcement
+  description: Verify global SNMP message encryption is enforced
+  category: SNMP Security
+  severity: HIGH
+  check_type: presence
+  pattern: ^snmp-server globalEnforcePriv
+  remediation: 'Enforce encryption for all SNMP users:
+
+
+    switch(config)# snmp-server globalEnforcePriv
+
+
+    This ensures all SNMPv3 messages use encryption.
+
+    By default, SNMP agent accepts messages without encryption.
+
+    This setting requires authentication and encryption.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > SNMP Security
+- id: NX-MP-034
+  name: RADIUS Over TLS/DTLS
+  description: Verify RADIUS uses TLS or DTLS for secure communication
+  category: AAA Configuration
+  severity: HIGH
+  check_type: presence
+  pattern: radius-server.+use-tls
+  remediation: 'Configure RADIUS over TLS or DTLS:
+
+
+    switch(config)# radius-server host <server> use-tls
+
+
+    Provides secure encryption for RADIUS communication.
+
+    Standard RADIUS encrypts only passwords, not usernames.
+
+    RADIUS over TLS encrypts entire payload.
+
+
+    Supported in NX-OS 9.3+
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > RADIUS Security
+- id: NX-MP-035
+  name: LDAP Over TLS
+  description: Verify LDAP uses TLS for secure communication
+  category: AAA Configuration
+  severity: HIGH
+  check_type: presence
+  pattern: ldap-server.+use-tls
+  remediation: 'Configure LDAP over TLS:
+
+
+    switch(config)# ldap-server host <server> use-tls
+
+
+    LDAP authentication and authorization over TLS is recommended
+
+    for secure communication when using LDAP server.
+
+
+    Provides encryption for LDAP traffic.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > LDAP Security
+- id: NX-MP-036
+  name: X.509 Certificate SSH Support
+  description: Verify X.509 certificate-based SSH authentication is configured
+  category: Secure Management
+  severity: LOW
+  check_type: presence
+  pattern: ssh certificate-map
+  remediation: 'Configure X.509 certificate-based SSH:
+
+
+    switch(config)# ssh certificate-map <name>
+
+    switch(config-ssh-certmap)# subject-name <name>
+
+
+    Allows passwordless SSH authentication using X.509 certificates.
+
+    Requires ISE as TACACS+ server for authorization.
+
+    Certificate must be signed by trusted root CA.
+
+
+    Advanced feature for PKI-based authentication.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > X.509 SSH Authorization
+control_plane:
+- id: NX-CP-001
+  name: CoPP Policy Applied
+  description: Verify Control Plane Policing is configured
+  category: Control Plane Protection
+  severity: CRITICAL
+  check_type: presence
+  pattern: ^copp profile
+  remediation: 'Configure CoPP:
+
+    switch(config)# copp profile strict
+
+    Or create custom CoPP policy:
+
+    switch(config)# policy-map type control-plane copp-policy
+
+    '
+  reference: Control Plane > CoPP
+- id: NX-CP-002
+  name: CoPP Strict Profile
+  description: Verify strict CoPP profile is used
+  category: Control Plane Protection
+  severity: HIGH
+  check_type: presence
+  pattern: ^copp profile strict
+  remediation: 'Apply strict CoPP profile:
+
+    switch(config)# copp profile strict
+
+    '
+  reference: Control Plane > CoPP
+- id: NX-CP-003
+  name: BPDU Guard
+  description: Verify BPDU Guard is enabled on access ports
+  category: Spanning Tree
+  severity: HIGH
+  check_type: presence
+  pattern: spanning-tree port type edge bpduguard
+  remediation: 'Enable BPDU Guard:
+
+    switch(config)# spanning-tree port type edge bpduguard default
+
+    Or per interface:
+
+    switch(config-if)# spanning-tree bpduguard enable
+
+    '
+  reference: Control Plane > Spanning Tree Security
+- id: NX-CP-004
+  name: BPDU Filter
+  description: Verify BPDU Filter is configured appropriately
+  category: Spanning Tree
+  severity: MEDIUM
+  check_type: presence
+  pattern: spanning-tree port type edge bpdufilter
+  remediation: 'Enable BPDU Filter on edge ports:
+
+    switch(config)# spanning-tree port type edge bpdufilter default
+
+    '
+  reference: Control Plane > Spanning Tree Security
+- id: NX-CP-005
+  name: Root Guard
+  description: Verify Root Guard is configured on uplink ports
+  category: Spanning Tree
+  severity: MEDIUM
+  check_type: presence
+  pattern: spanning-tree guard root
+  remediation: 'Enable Root Guard on uplinks:
+
+    switch(config-if)# spanning-tree guard root
+
+    '
+  reference: Control Plane > Spanning Tree Security
+- id: NX-CP-006
+  name: OSPF Authentication
+  description: Verify OSPF authentication is configured
+  category: Routing Protocol Security
+  severity: HIGH
+  check_type: presence
+  pattern: ip ospf authentication message-digest
+  remediation: 'Configure OSPF authentication:
+
+    switch(config-if)# ip ospf authentication message-digest
+
+    switch(config-if)# ip ospf message-digest-key 1 md5 <password>
+
+    '
+  reference: Control Plane > OSPF
+- id: NX-CP-007
+  name: BGP Authentication
+  description: Verify BGP neighbor authentication is configured
+  category: Routing Protocol Security
+  severity: HIGH
+  check_type: presence
+  pattern: password.*neighbor
+  remediation: 'Configure BGP authentication:
+
+    switch(config-router)# neighbor <ip> password <password>
+
+    '
+  reference: Control Plane > BGP
+- id: NX-CP-008
+  name: EIGRP Authentication
+  description: Verify EIGRP authentication is configured
+  category: Routing Protocol Security
+  severity: MEDIUM
+  check_type: presence
+  pattern: ip authentication mode eigrp
+  remediation: 'Configure EIGRP authentication:
+
+    switch(config-if)# ip authentication mode eigrp 1 md5
+
+    switch(config-if)# ip authentication key-chain eigrp 1 <keychain>
+
+    '
+  reference: Control Plane > EIGRP
+- id: NX-CP-009
+  name: Dynamic ARP Inspection
+  description: Verify Dynamic ARP Inspection (DAI) is configured
+  category: ARP Security
+  severity: HIGH
+  check_type: presence
+  pattern: ^ip arp inspection vlan
+  remediation: 'Enable DAI:
+
+    switch(config)# ip arp inspection vlan <vlan-range>
+
+    switch(config-if)# ip arp inspection trust
+
+    '
+  reference: Control Plane > ARP Security
+- id: NX-CP-010
+  name: ARP Timeout
+  description: Verify ARP timeout is configured appropriately
+  category: ARP Security
+  severity: LOW
+  check_type: presence
+  pattern: ^ip arp timeout
+  remediation: 'Configure ARP timeout:
+
+    switch(config)# ip arp timeout 300
+
+    '
+  reference: Control Plane > ARP Security
+- id: NX-CP-011
+  name: DHCP Snooping
+  description: Verify DHCP snooping is enabled
+  category: DHCP Security
+  severity: HIGH
+  check_type: presence
+  pattern: ^ip dhcp snooping
+  remediation: 'Enable DHCP snooping:
+
+    switch(config)# ip dhcp snooping
+
+    switch(config)# ip dhcp snooping vlan <vlan-range>
+
+    '
+  reference: Control Plane > DHCP Security
+- id: NX-CP-012
+  name: IPv6 RA Guard
+  description: Verify IPv6 RA Guard is configured
+  category: IPv6 Security
+  severity: MEDIUM
+  check_type: presence
+  pattern: ipv6 nd raguard
+  remediation: 'Configure IPv6 RA Guard:
+
+    switch(config)# ipv6 nd raguard policy HOST-POLICY
+
+    switch(config-nd-raguard)# device-role host
+
+    '
+  reference: Control Plane > IPv6 Security
+- id: NX-CP-013
+  name: IPv6 Source Guard
+  description: Verify IPv6 Source Guard is configured
+  category: IPv6 Security
+  severity: MEDIUM
+  check_type: presence
+  pattern: ipv6 source-guard
+  remediation: 'Configure IPv6 Source Guard:
+
+    switch(config-if)# ipv6 source-guard attach-policy <policy>
+
+    '
+  reference: Control Plane > IPv6 Security
+- id: NX-CP-014
+  name: ICMP Redirects Disabled
+  description: Verify ICMP redirect messages are disabled on interfaces
+  category: IP Control Messages
+  severity: MEDIUM
+  check_type: presence
+  pattern: no ip redirects
+  remediation: 'Disable ICMP redirects on interfaces:
+
+
+    switch(config-if)# no ip redirects
+
+
+    ICMP redirects can be used to:
+
+    - Cause CPU load by forcing many redirect messages
+
+    - Potentially redirect traffic maliciously
+
+
+    Recommended to disable on all interfaces.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Control Plane Protection
+- id: NX-CP-015
+  name: ICMP Unreachables Disabled
+  description: Verify ICMP unreachable messages are disabled
+  category: IP Control Messages
+  severity: LOW
+  check_type: presence
+  pattern: no ip unreachables
+  remediation: 'Disable ICMP unreachables on interfaces:
+
+
+    switch(config-if)# no ip unreachables
+
+
+    When ACL filtering drops packets, ICMP unreachables are sent back.
+
+    This increases CPU utilization unnecessarily.
+
+
+    Note: Default behavior may vary by platform and interface mode.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Control Plane Protection
+- id: NX-CP-016
+  name: Proxy ARP Disabled
+  description: Verify Proxy ARP is disabled to prevent resource exhaustion
+  category: ARP Security
+  severity: MEDIUM
+  check_type: presence
+  pattern: no ip proxy-arp
+  remediation: 'Disable Proxy ARP on interfaces:
+
+
+    switch(config-if)# no ip proxy-arp
+
+
+    Proxy ARP disadvantages:
+
+    - Increases ARP traffic on segment
+
+    - Can cause resource exhaustion attacks
+
+    - Enables man-in-the-middle attacks
+
+    - Unnecessary in modern networks with default gateways
+
+
+    Recommended to disable unless specifically required.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Proxy ARP
+- id: NX-CP-017
+  name: NTP Authentication Verification
+  description: Verify NTP authentication keys are configured and trusted
+  category: Time Synchronization
+  severity: MEDIUM
+  check_type: presence
+  pattern: ntp trusted-key
+  remediation: 'Configure NTP authentication keys:
+
+
+    switch(config)# ntp authenticate
+
+    switch(config)# ntp authentication-key 1 md5 <key>
+
+    switch(config)# ntp trusted-key 1
+
+    switch(config)# ntp server <server> key 1
+
+
+    NTP authentication provides assurance that NTP messages
+
+    are exchanged between trusted NTP peers.
+
+
+    Recommended for precision and security.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > NTP
+- id: NX-CP-018
+  name: CoPP Template Selection
+  description: Verify appropriate CoPP template is selected (strict recommended)
+  category: Control Plane Protection
+  severity: HIGH
+  check_type: presence
+  pattern: copp profile (strict|moderate|loose)
+  remediation: 'Select appropriate CoPP template:
+
+
+    Strict (recommended for security):
+
+    switch(config)# copp profile strict
+
+
+    Moderate (balance security and functionality):
+
+    switch(config)# copp profile moderate
+
+
+    Loose (minimal restrictions):
+
+    switch(config)# copp profile loose
+
+
+    NX-OS provides 4 predefined templates:
+
+    - strict: Maximum protection
+
+    - moderate: Balanced approach
+
+    - loose: Minimal restrictions
+
+    - none: No CoPP policy
+
+
+    Cisco recommends ''strict'' for security-focused environments.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > CoPP Templates
+data_plane:
+- id: NX-DP-001
+  name: Port Security
+  description: Verify port security is configured on access ports
+  category: Port Security
+  severity: HIGH
+  check_type: presence
+  pattern: switchport port-security
+  remediation: 'Configure port security:
+
+    switch(config)# feature port-security
+
+    switch(config-if)# switchport port-security
+
+    switch(config-if)# switchport port-security maximum 2
+
+    switch(config-if)# switchport port-security violation shutdown
+
+    '
+  reference: Data Plane > Port Security
+- id: NX-DP-002
+  name: Port Security Feature
+  description: Verify port security feature is enabled globally
+  category: Port Security
+  severity: HIGH
+  check_type: presence
+  pattern: ^feature port-security
+  remediation: 'Enable port security feature:
+
+    switch(config)# feature port-security
+
+    '
+  reference: Data Plane > Port Security
+- id: NX-DP-003
+  name: Unused Ports Shutdown
+  description: Verify unused ports are administratively down
+  category: Interface Security
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^interface.*shutdown
+  remediation: 'Shutdown unused ports:
+
+    switch(config)# interface Ethernet1/1
+
+    switch(config-if)# shutdown
+
+    '
+  reference: Data Plane > Interface Security
+- id: NX-DP-004
+  name: Interface Descriptions
+  description: Verify interfaces have descriptions
+  category: Documentation
+  severity: LOW
+  check_type: presence
+  pattern: description
+  remediation: 'Add interface descriptions:
+
+    switch(config-if)# description <description>
+
+    '
+  reference: Data Plane > Documentation
+- id: NX-DP-005
+  name: Broadcast Storm Control
+  description: Verify broadcast storm control is configured
+  category: Storm Control
+  severity: MEDIUM
+  check_type: presence
+  pattern: storm-control broadcast
+  remediation: 'Configure storm control:
+
+    switch(config-if)# storm-control broadcast level 10
+
+    '
+  reference: Data Plane > Storm Control
+- id: NX-DP-006
+  name: Multicast Storm Control
+  description: Verify multicast storm control is configured
+  category: Storm Control
+  severity: MEDIUM
+  check_type: presence
+  pattern: storm-control multicast
+  remediation: 'Configure multicast storm control:
+
+    switch(config-if)# storm-control multicast level 10
+
+    '
+  reference: Data Plane > Storm Control
+- id: NX-DP-007
+  name: Private VLAN Configuration
+  description: Verify Private VLANs are used for isolation
+  category: VLAN Security
+  severity: LOW
+  check_type: presence
+  pattern: private-vlan
+  remediation: 'Configure Private VLANs:
+
+    switch(config)# feature private-vlan
+
+    switch(config)# vlan 100
+
+    switch(config-vlan)# private-vlan primary
+
+    switch(config-vlan)# private-vlan association 101
+
+    '
+  reference: Data Plane > VLAN Security
+- id: NX-DP-008
+  name: Unicast RPF
+  description: Verify Unicast RPF is configured on Layer 3 interfaces
+  category: Anti-Spoofing
+  severity: HIGH
+  check_type: presence
+  pattern: ip verify unicast source reachable-via
+  remediation: 'Configure Unicast RPF:
+
+    switch(config-if)# ip verify unicast source reachable-via rx
+
+    '
+  reference: Data Plane > Anti-Spoofing
+- id: NX-DP-009
+  name: IP Source Guard
+  description: Verify IP Source Guard is configured
+  category: Anti-Spoofing
+  severity: HIGH
+  check_type: presence
+  pattern: ip verify source dhcp-snooping-vlan
+  remediation: 'Configure IP Source Guard:
+
+    switch(config-if)# ip verify source dhcp-snooping-vlan
+
+    '
+  reference: Data Plane > Anti-Spoofing
+- id: NX-DP-010
+  name: QoS Feature
+  description: Verify QoS feature is enabled if needed
+  category: QoS
+  severity: LOW
+  check_type: presence
+  pattern: ^feature qos
+  remediation: 'Enable QoS feature:
+
+    switch(config)# feature qos
+
+    '
+  reference: Data Plane > QoS
+- id: NX-DP-011
+  name: IP Source Routing Disabled
+  description: Verify IP source routing is disabled globally
+  category: Anti-Spoofing
+  severity: HIGH
+  check_type: presence
+  pattern: ^no ip source-route
+  remediation: 'Disable IP source routing globally:
+
+
+    switch(config)# no ip source-route
+
+
+    IP source routing allows sender to specify network path.
+
+    This can be used to:
+
+    - Route traffic around security controls
+
+    - Bypass firewall rules
+
+    - Conduct reconnaissance
+
+
+    Should always be disabled unless specifically required.
+
+    Enabled by default in all Cisco NX-OS releases.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Data Plane Hardening
+- id: NX-DP-012
+  name: IP Directed Broadcast Disabled
+  description: Verify IP directed broadcasts remain disabled (default)
+  category: Broadcast Control
+  severity: MEDIUM
+  check_type: absence
+  pattern: ip directed-broadcast
+  remediation: 'Ensure IP directed broadcast is NOT enabled:
+
+
+    Default is disabled (correct). If enabled, disable with:
+
+    switch(config-if)# no ip directed-broadcast
+
+
+    IP directed broadcasts have been used in amplification attacks:
+
+    - Smurf attacks
+
+    - DDoS amplification
+
+
+    Current NX-OS versions have this disabled by default.
+
+    Verify it remains disabled.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Directed Broadcasts
+- id: NX-DP-013
+  name: Classification ACLs Present
+  description: Verify classification ACLs for traffic visibility
+  category: Traffic Monitoring
+  severity: LOW
+  check_type: presence
+  pattern: remark Classification|remark CLASSIFY
+  remediation: "Implement classification ACLs for traffic visibility:\n\nExample:\n\
+    ip access-list ACL-SMB-CLASSIFY\n  remark Classification of SMB traffic\n  deny\
+    \ tcp any any eq 139\n  deny tcp any any eq 445\n  deny ip any any\n\nClassification\
+    \ ACLs provide visibility into traffic\nwithout altering security policy. Each\
+    \ entry gets\nits own hit counter for analysis.\n\nUseful for incident response\
+    \ and traffic analysis.\n"
+  reference: Cisco NX-OS Software Hardening Guide > Classification ACLs
+- id: NX-DP-014
+  name: MAC Packet Classification
+  description: Verify MAC packet classification on Layer 2 interfaces
+  category: Layer 2 Security
+  severity: LOW
+  check_type: presence
+  pattern: mac packet-classify
+  remediation: 'Enable MAC packet classification on L2 interfaces:
+
+
+    switch(config-if)# switchport
+
+    switch(config-if)# mac packet-classify
+
+
+    Controls whether MAC ACL on L2 interface applies to:
+
+    - All traffic (including IP) when enabled
+
+    - Non-IP traffic only when disabled
+
+
+    Supported in NX-OS 4.2(1) or later.
+
+    Must be applied on ingress interface.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > MAC ACLs
+nexus_specific:
+- id: NX-NS-001
+  name: VPC Domain Configuration
+  description: Verify vPC domain is properly configured
+  category: High Availability
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^vpc domain
+  remediation: 'Configure vPC domain:
+
+    switch(config)# vpc domain 1
+
+    switch(config-vpc-domain)# peer-keepalive destination <peer-ip>
+
+    '
+  reference: Nexus Specific > vPC
+- id: NX-NS-002
+  name: VPC Peer-Keepalive
+  description: Verify vPC peer-keepalive is configured
+  category: High Availability
+  severity: HIGH
+  check_type: presence
+  pattern: peer-keepalive destination
+  remediation: 'Configure peer-keepalive:
+
+    switch(config-vpc-domain)# peer-keepalive destination <ip> source <ip> vrf management
+
+    '
+  reference: Nexus Specific > vPC
+- id: NX-NS-003
+  name: VDC Resource Allocation
+  description: Verify VDC resources are properly allocated
+  category: Resource Management
+  severity: LOW
+  check_type: presence
+  pattern: ^vdc
+  remediation: 'Configure VDC (Nexus 7K):
+
+    switch(config)# vdc <name>
+
+    switch(config-vdc)# limit-resource <resource> minimum <value>
+
+    '
+  reference: Nexus Specific > VDC
+- id: NX-NS-004
+  name: FEX Feature
+  description: Verify FEX feature is enabled if using FEX
+  category: Fabric Extender
+  severity: LOW
+  check_type: presence
+  pattern: ^feature fex
+  remediation: 'Enable FEX feature:
+
+    switch(config)# feature fex
+
+    '
+  reference: Nexus Specific > FEX
+- id: NX-NS-005
+  name: VXLAN Feature
+  description: Verify VXLAN is properly configured if used
+  category: Overlay Networking
+  severity: LOW
+  check_type: presence
+  pattern: ^feature nv overlay
+  remediation: 'Enable VXLAN:
+
+    switch(config)# feature nv overlay
+
+    switch(config)# feature vn-segment-vlan-based
+
+    '
+  reference: Nexus Specific > VXLAN
+- id: NX-NS-006
+  name: Hardware Watchdog
+  description: Verify hardware watchdog timeout is configured
+  category: System Health
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^hardware profile tcam
+  remediation: 'Configure hardware profiles appropriately based on deployment
+
+    '
+  reference: Nexus Specific > System Health
+- id: NX-NS-007
+  name: ACI Fabric Secure Mode
+  description: Verify ACI fabric security mode is set to strict (ACI environments)
+  category: High Availability
+  severity: HIGH
+  check_type: presence
+  pattern: system fabric-security-mode strict
+  remediation: 'Enable strict mode for ACI fabric:
+
+
+    apic1(config)# system fabric-security-mode strict
+
+
+    Fabric security modes:
+
+    - Permissive (default): No certificate/serial number enforcement
+
+    - Strict: Cookie mechanism + SSL certificate validation
+
+
+    Strict mode provides:
+
+    - Authorization required for switches to join fabric
+
+    - SSL certificate validation
+
+    - Serial number enforcement
+
+
+    Administrator must manually approve:
+
+    apic1(config)# system controller-id <serial> approve
+
+
+    Cisco best practice for securing ACI internode communications.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > ACI Security
+- id: NX-NS-008
+  name: Guest Shell Version 4.x
+  description: Verify Guest Shell is upgraded to version 4.x if in use
+  category: System Hardening
+  severity: LOW
+  check_type: presence
+  pattern: guestshell.*4\.
+  remediation: 'Upgrade Guest Shell to version 4.x if in use:
+
+
+    Guest Shell versions:
+
+    - Version 2.x: CentOS 7 based (EOL June 2024)       
+
+    - Version 4.x: Rocky Linux based (Current)        
+
+
+    To check version:
+
+    switch# show guestshell
+
+
+    To upgrade:
+
+    1. Destroy existing Guest Shell
+
+    2. Install latest Guest Shell package
+
+    3. Enable with version 4.x
+
+
+    If Guest Shell is used, version 4.x is mandatory.
+
+    Older versions are end-of-life and unsupported.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Guest Shell
+monitoring:
+- id: NX-MON-001
+  name: SPAN Session Configuration
+  description: Verify SPAN/ERSPAN sessions for monitoring
+  category: Traffic Monitoring
+  severity: LOW
+  check_type: presence
+  pattern: ^monitor session
+  remediation: 'Configure SPAN:
+
+    switch(config)# monitor session 1
+
+    switch(config-monitor)# source interface Ethernet1/1
+
+    switch(config-monitor)# destination interface Ethernet1/2
+
+    '
+  reference: Monitoring > SPAN
+- id: NX-MON-002
+  name: Call-Home Configuration
+  description: Verify Call-Home is configured for proactive support
+  category: Proactive Monitoring
+  severity: LOW
+  check_type: presence
+  pattern: ^callhome
+  remediation: 'Configure Call-Home:
+
+    switch(config)# callhome
+
+    switch(config-callhome)# email-contact admin@company.com
+
+    '
+  reference: Monitoring > Call-Home
+- id: NX-MON-003
+  name: Smart Call-Home
+  description: Verify Smart Call-Home is configured
+  category: Proactive Monitoring
+  severity: LOW
+  check_type: presence
+  pattern: ^feature smartlicense
+  remediation: 'Enable Smart Licensing:
+
+    switch(config)# feature smartlicense
+
+    '
+  reference: Monitoring > Smart Call-Home
+- id: NX-MON-004
+  name: Configuration Checkpoints
+  description: Verify automatic checkpoint creation
+  category: Configuration Management
+  severity: MEDIUM
+  check_type: presence
+  pattern: checkpoint
+  remediation: 'Create checkpoints before changes:
+
+    switch# checkpoint <name>
+
+
+    Schedule automatic checkpoints:
+
+    switch(config)# scheduler aaa-authentication password <password>
+
+    switch(config)# scheduler job name backup-config
+
+    switch(config-job)# checkpoint file bootflash:backup-config
+
+    '
+  reference: Monitoring > Configuration Management
+- id: NX-MON-005
+  name: Scheduler Feature Enabled
+  description: Verify scheduler feature is enabled for automated tasks
+  category: Configuration Management
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^feature scheduler
+  remediation: 'Enable scheduler feature:
+
+
+    switch(config)# feature scheduler
+
+
+    Scheduler allows automated execution of:
+
+    - Configuration checkpoints
+
+    - Backup tasks
+
+    - Periodic maintenance
+
+    - Report generation
+
+
+    Essential for configuration management automation.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Configuration Management
+- id: NX-MON-006
+  name: Automated Checkpoint Scheduling
+  description: Verify automated configuration checkpoints are scheduled
+  category: Configuration Management
+  severity: MEDIUM
+  check_type: presence
+  pattern: scheduler job.+checkpoint
+  remediation: 'Configure automated configuration checkpoints:
+
+
+    switch(config)# feature scheduler
+
+    switch(config)# scheduler job name auto_checkpoint
+
+    switch(config-job)# checkpoint
+
+    switch(config-job)# end-job
+
+
+    switch(config)# scheduler schedule name 8hr_checkpoint
+
+    switch(config-schedule)# job name auto_checkpoint
+
+    switch(config-schedule)# time start now repeat 00:08:00
+
+
+    Automated checkpoints provide:
+
+    - Configuration rollback capability
+
+    - Audit trail of changes
+
+    - Recovery from misconfigurations
+
+
+    Recommended: Every 8 hours or after changes
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Checkpoint and Rollback
+- id: NX-MON-007
+  name: NetFlow Feature Enabled
+  description: Verify NetFlow is enabled for traffic visibility
+  category: Traffic Monitoring
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^feature netflow
+  remediation: 'Enable NetFlow for traffic monitoring:
+
+
+    switch(config)# feature netflow
+
+
+    NetFlow provides:
+
+    - Traffic flow identification
+
+    - Anomaly detection
+
+    - Security incident tracking
+
+    - Network behavior analysis
+
+    - Long-term trending
+
+
+    Can be exported to collectors for aggregation.
+
+    Essential for proactive and reactive security scenarios.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > NetFlow
+- id: NX-MON-008
+  name: AAA Command Accounting for Config Changes
+  description: Verify AAA command accounting logs all configuration changes
+  category: Configuration Management
+  severity: HIGH
+  check_type: presence
+  pattern: aaa accounting.*default.*group
+  remediation: 'Enable AAA command accounting (should already be configured):
+
+
+    switch(config)# aaa accounting default group tacacs+
+
+
+    With command accounting enabled, all CLI commands are logged
+
+    to AAA server, providing:
+
+    - Forensic trail for configuration changes
+
+    - User accountability
+
+    - Security audit capability
+
+    - Compliance documentation
+
+
+    Strongly advised to enable.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Configuration Change Logging
+scoring:
+  weights:
+    CRITICAL: 10
+    HIGH: 5
+    MEDIUM: 3
+    LOW: 1
+  thresholds:
+    excellent: 95
+    good: 85
+    fair: 75
+    poor: 60
+system_hardening:
+- id: NX-SYS-001
+  name: Guest Shell Disabled
+  description: Verify Guest Shell is disabled if not in use
+  category: System Hardening
+  severity: CRITICAL
+  check_type: absence
+  pattern: ^guestshell enable
+  remediation: 'Disable and remove Guest Shell if not needed:
+
+
+    switch# guestshell destroy
+
+
+    To completely remove Guest Shell feature:
+
+    switch# install deactivate virtualization
+
+    switch# install deactivate guestshell
+
+
+    Guest Shell Security Concerns:
+
+    - Enabled by default in NX-OS
+
+    - Read-only access to NX-OS network interfaces
+
+    - Can run packet sniffers
+
+    - Only accessible by network-admin by default
+
+
+    If Guest Shell is needed:
+
+    - Upgrade to version 4.x (Rocky Linux based)
+
+    - Version 2.x (CentOS 7) is EOL as of June 2024
+
+    - Protect with TACACS+ authorization
+
+    - Limit access to required users only
+
+
+    Future NX-OS releases will remove auto-enable of Guest Shell.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Guest Shell
+- id: NX-SYS-002
+  name: Bash Consent Token Enabled
+  description: Verify consent token restricts Bash shell access
+  category: System Hardening
+  severity: HIGH
+  check_type: presence
+  pattern: system security consent-token shell-access
+  remediation: 'Enable consent token for Bash shell access:
+
+
+    Interactive mode (default):
+
+    switch(config)# system security consent-token shell-access
+
+
+    With timeout (default 5 minutes, max 2880 minutes):
+
+    switch(config)# system security consent-token shell-access 10
+
+
+    Force (non-interactive):
+
+    switch(config)# system security consent-token shell-access force
+
+
+    After enabling:
+
+    - Device is in consent-token secure mode
+
+    - Bash access is time-limited
+
+    - Admin users need consent for root escalation
+
+
+    Important for restricting privileged Bash access.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Bash Shell Access
+- id: NX-SYS-003
+  name: Sudo Password Prompt Enabled
+  description: Verify sudo requires password even for admin users (NX-OS 9.2(3)+)
+  category: System Hardening
+  severity: MEDIUM
+  check_type: presence
+  pattern: system security hardening sudo prompt-password
+  remediation: 'Enable sudo password prompt for all users:
+
+
+    switch(config)# system security hardening sudo prompt-password
+
+
+    Available in NX-OS 9.2(3)+
+
+
+    By default, admin users can use sudo without password.
+
+    This setting requires password prompt even for admin users
+
+    for enhanced security.
+
+
+    Recommended for high-security environments.
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > Sudo Security
+- id: NX-SYS-004
+  name: FIPS Mode Enabled
+  description: Verify FIPS mode is enabled for FIPS 140-2 compliance (if required)
+  category: System Hardening
+  severity: MEDIUM
+  check_type: presence
+  pattern: ^fips mode
+  remediation: 'Enable FIPS mode (requires switch reload):
+
+
+    switch(config)# fips mode enable
+
+
+    FIPS mode provides FIPS 140-2 compliance by:
+
+    - Enforcing strong cryptographic algorithms
+
+    - Restricting to FIPS-approved ciphers
+
+    - Disabling weak cryptographic methods
+
+
+    Required for:
+
+    - U.S. Department of Defense deployments
+
+    - U.S. Government agencies
+
+    - Environments with FIPS compliance requirements
+
+
+    Not required for enterprise/service provider unless mandated.
+
+    May not be available in export versions due to regulations.
+
+
+    WARNING: Enabling FIPS mode requires device reload!
+
+    '
+  reference: Cisco NX-OS Software Hardening Guide > FIPS Mode

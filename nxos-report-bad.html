@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Network Compliance Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .header { background-color: #2c3e50; color: white; padding: 20px; border-radius: 5px; }
+        .summary { background-color: white; padding: 20px; margin: 20px 0; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .grade { font-size: 48px; font-weight: bold; color: #e74c3c; }
+        .section { background-color: white; padding: 20px; margin: 20px 0; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background-color: #34495e; color: white; padding: 12px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #ddd; }
+        .CRITICAL { color: #e74c3c; font-weight: bold; }
+        .HIGH { color: #e67e22; font-weight: bold; }
+        .MEDIUM { color: #f39c12; }
+        .LOW { color: #95a5a6; }
+        .PASS { color: #27ae60; }
+        .FAIL { color: #e74c3c; }
+        .WARN { color: #f39c12; }
+        .remediation { background-color: #ecf0f1; padding: 10px; margin-top: 5px; border-left: 4px solid #3498db; font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Ã°Å¸â€â€™ Network Security Compliance Report</h1>
+        <p>Device Configuration: sample-nxos-bad.txt</p>
+        <p>Policy: Cisco NX-OS Security Hardening v1.0</p>
+        <p>Generated: 2025-11-07 22:18:58</p>
+    </div>
+    
+    <div class="summary">
+        <h2>Overall Compliance Score</h2>
+        <div class="grade">F</div>
+        <p><strong>20/202</strong> points (9.9%)</p>
+        <table>
+            <tr>
+                <th>Status</th>
+                <th>Count</th>
+                <th>Percentage</th>
+            </tr>
+            <tr>
+                <td>Ã¢Å“â€¦ Passed</td>
+                <td>3</td>
+                <td>6.5%</td>
+            </tr>
+            <tr>
+                <td>Ã¢ÂÅ’ Failed</td>
+                <td>43</td>
+                <td>93.5%</td>
+            </tr>
+            <tr>
+                <td>Ã¢Å¡Â Ã¯Â¸Â Warnings</td>
+                <td>0</td>
+                <td>0.0%</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Ã¢ÂÅ’ Failed Checks</h2>
+        <table><tr><th>ID</th><th>Check</th><th>Severity</th><th>Message</th></tr>
+                <tr>
+                    <td>NX-MP-002</td>
+                    <td>Password Strength Requirements</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^password strength-check</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable password strength checking:
+switch(config)# password strength-check
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-003</td>
+                    <td>AAA Authentication</td>
+                    <td class="CRITICAL">CRITICAL</td>
+                    <td>Pattern not found: ^aaa authentication login</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure AAA authentication:
+switch(config)# aaa authentication login default group tacacs+ local
+switch(config)# aaa authentication login console group tacacs+ local
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-004</td>
+                    <td>AAA Authorization Commands</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^aaa authorization commands</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure AAA command authorization:
+switch(config)# aaa authorization commands default group tacacs+ local
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-005</td>
+                    <td>AAA Accounting</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^aaa accounting default</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure AAA accounting:
+switch(config)# aaa accounting default group tacacs+
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-006</td>
+                    <td>SSH Feature Enabled</td>
+                    <td class="CRITICAL">CRITICAL</td>
+                    <td>Pattern not found: ^feature ssh</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable SSH:
+switch(config)# feature ssh
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-007</td>
+                    <td>SSH Key Configuration</td>
+                    <td class="CRITICAL">CRITICAL</td>
+                    <td>Pattern not found: ^ssh key</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Generate SSH key:
+switch(config)# ssh key rsa 2048
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-009</td>
+                    <td>Console Session Timeout</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^line console.*exec-timeout</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure console timeout:
+switch(config)# line console
+switch(config-console)# exec-timeout 10
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-010</td>
+                    <td>VTY Session Timeout</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^line vty.*exec-timeout</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure VTY timeout:
+switch(config)# line vty
+switch(config-line)# exec-timeout 10
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-011</td>
+                    <td>SNMPv3 Configuration</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^snmp-server user .+ auth</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure SNMPv3:
+switch(config)# snmp-server user admin network-admin auth sha <password> priv aes-128 <priv-password>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-012</td>
+                    <td>SNMP Community Strings</td>
+                    <td class="CRITICAL">CRITICAL</td>
+                    <td>Insecure configuration found: snmp-server community public ro</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Remove default SNMP communities:
+switch(config)# no snmp-server community public
+switch(config)# no snmp-server community private
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-014</td>
+                    <td>Logging Source Interface</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^logging source-interface</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure logging source interface:
+switch(config)# logging source-interface loopback0
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-015</td>
+                    <td>Logging Timestamp</td>
+                    <td class="LOW">LOW</td>
+                    <td>Pattern not found: ^logging timestamp</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure logging timestamp:
+switch(config)# logging timestamp milliseconds
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-016</td>
+                    <td>Logging Level</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^logging level</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure logging level:
+switch(config)# logging level local7 6
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-017</td>
+                    <td>NTP Feature Enabled</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^feature ntp</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable NTP:
+switch(config)# feature ntp
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-018</td>
+                    <td>NTP Server Configuration</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^ntp server</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure NTP server:
+switch(config)# ntp server <ntp-server> use-vrf management
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-019</td>
+                    <td>NTP Authentication</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^ntp authenticate</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure NTP authentication:
+switch(config)# ntp authenticate
+switch(config)# ntp authentication-key 1 md5 <key>
+switch(config)# ntp trusted-key 1
+switch(config)# ntp server <server> key 1
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-020</td>
+                    <td>Login Banner</td>
+                    <td class="LOW">LOW</td>
+                    <td>Pattern not found: ^banner motd</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure login banner:
+switch(config)# banner motd #
+Unauthorized access prohibited.
+#
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-021</td>
+                    <td>Management Access ACL</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^ip access-list .+MGMT</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure management ACL:
+switch(config)# ip access-list MGMT-ACCESS
+switch(config-acl)# permit tcp <mgmt-network> any eq 22
+switch(config)# line vty
+switch(config-line)# access-class MGMT-ACCESS in
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-022</td>
+                    <td>Custom User Roles</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^role name</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Define custom roles:
+switch(config)# role name network-operator
+switch(config-role)# rule 1 permit command show
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-MP-023</td>
+                    <td>SCP Server Feature</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^feature scp-server</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable SCP server:
+switch(config)# feature scp-server
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-001</td>
+                    <td>CoPP Policy Applied</td>
+                    <td class="CRITICAL">CRITICAL</td>
+                    <td>Pattern not found: ^copp profile</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure CoPP:
+switch(config)# copp profile strict
+Or create custom CoPP policy:
+switch(config)# policy-map type control-plane copp-policy
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-002</td>
+                    <td>CoPP Strict Profile</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^copp profile strict</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Apply strict CoPP profile:
+switch(config)# copp profile strict
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-003</td>
+                    <td>BPDU Guard</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: spanning-tree port type edge bpduguard</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable BPDU Guard:
+switch(config)# spanning-tree port type edge bpduguard default
+Or per interface:
+switch(config-if)# spanning-tree bpduguard enable
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-004</td>
+                    <td>BPDU Filter</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: spanning-tree port type edge bpdufilter</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable BPDU Filter on edge ports:
+switch(config)# spanning-tree port type edge bpdufilter default
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-005</td>
+                    <td>Root Guard</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: spanning-tree guard root</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable Root Guard on uplinks:
+switch(config-if)# spanning-tree guard root
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-006</td>
+                    <td>OSPF Authentication</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ip ospf authentication message-digest</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure OSPF authentication:
+switch(config-if)# ip ospf authentication message-digest
+switch(config-if)# ip ospf message-digest-key 1 md5 <password>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-007</td>
+                    <td>BGP Authentication</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: password.*neighbor</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure BGP authentication:
+switch(config-router)# neighbor <ip> password <password>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-008</td>
+                    <td>EIGRP Authentication</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ip authentication mode eigrp</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure EIGRP authentication:
+switch(config-if)# ip authentication mode eigrp 1 md5
+switch(config-if)# ip authentication key-chain eigrp 1 <keychain>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-009</td>
+                    <td>Dynamic ARP Inspection</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^ip arp inspection vlan</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable DAI:
+switch(config)# ip arp inspection vlan <vlan-range>
+switch(config-if)# ip arp inspection trust
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-010</td>
+                    <td>ARP Timeout</td>
+                    <td class="LOW">LOW</td>
+                    <td>Pattern not found: ^ip arp timeout</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure ARP timeout:
+switch(config)# ip arp timeout 300
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-011</td>
+                    <td>DHCP Snooping</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^ip dhcp snooping</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable DHCP snooping:
+switch(config)# ip dhcp snooping
+switch(config)# ip dhcp snooping vlan <vlan-range>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-012</td>
+                    <td>IPv6 RA Guard</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ipv6 nd raguard</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure IPv6 RA Guard:
+switch(config)# ipv6 nd raguard policy HOST-POLICY
+switch(config-nd-raguard)# device-role host
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-CP-013</td>
+                    <td>IPv6 Source Guard</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ipv6 source-guard</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure IPv6 Source Guard:
+switch(config-if)# ipv6 source-guard attach-policy <policy>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-001</td>
+                    <td>Port Security</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: switchport port-security</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure port security:
+switch(config)# feature port-security
+switch(config-if)# switchport port-security
+switch(config-if)# switchport port-security maximum 2
+switch(config-if)# switchport port-security violation shutdown
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-002</td>
+                    <td>Port Security Feature</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ^feature port-security</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable port security feature:
+switch(config)# feature port-security
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-003</td>
+                    <td>Unused Ports Shutdown</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: ^interface.*shutdown</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Shutdown unused ports:
+switch(config)# interface Ethernet1/1
+switch(config-if)# shutdown
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-004</td>
+                    <td>Interface Descriptions</td>
+                    <td class="LOW">LOW</td>
+                    <td>Pattern not found: description</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Add interface descriptions:
+switch(config-if)# description <description>
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-005</td>
+                    <td>Broadcast Storm Control</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: storm-control broadcast</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure storm control:
+switch(config-if)# storm-control broadcast level 10
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-006</td>
+                    <td>Multicast Storm Control</td>
+                    <td class="MEDIUM">MEDIUM</td>
+                    <td>Pattern not found: storm-control multicast</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure multicast storm control:
+switch(config-if)# storm-control multicast level 10
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-007</td>
+                    <td>Private VLAN Configuration</td>
+                    <td class="LOW">LOW</td>
+                    <td>Pattern not found: private-vlan</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure Private VLANs:
+switch(config)# feature private-vlan
+switch(config)# vlan 100
+switch(config-vlan)# private-vlan primary
+switch(config-vlan)# private-vlan association 101
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-008</td>
+                    <td>Unicast RPF</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ip verify unicast source reachable-via</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure Unicast RPF:
+switch(config-if)# ip verify unicast source reachable-via rx
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-009</td>
+                    <td>IP Source Guard</td>
+                    <td class="HIGH">HIGH</td>
+                    <td>Pattern not found: ip verify source dhcp-snooping-vlan</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Configure IP Source Guard:
+switch(config-if)# ip verify source dhcp-snooping-vlan
+</div>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>NX-DP-010</td>
+                    <td>QoS Feature</td>
+                    <td class="LOW">LOW</td>
+                    <td>Pattern not found: ^feature qos</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="remediation"><strong>Remediation:</strong>
+Enable QoS feature:
+switch(config)# feature qos
+</div>
+                    </td>
+                </tr>
+                </table>
+    </div>
+    
+    <div class="section">
+        <h2>Ã¢Å¡Â Ã¯Â¸Â Warning Checks</h2>
+        <p>None</p>
+    </div>
+    
+    <div class="section">
+        <h2>Ã¢Å“â€¦ Passed Checks</h2>
+        <p>3 checks passed successfully</p>
+    </div>
+</body>
+</html>

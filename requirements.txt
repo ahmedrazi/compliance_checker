@@ -1,0 +1,16 @@
+# Enhanced NX-OS Security Compliance Checker v2.0
+# Python Package Requirements
+
+# Core Dependencies
+ciscoconfparse2>=2.0.0  # Advanced Cisco configuration parsing
+pyyaml>=6.0            # YAML policy file parsing
+jinja2>=3.0            # Template rendering for reports (optional)
+requests>=2.28         # Splunk HEC integration
+
+# Optional Dependencies for Enhanced Features
+# Uncomment if needed:
+
+# colorama>=0.4.6      # Colored console output
+# python-dateutil>=2.8  # Enhanced date/time handling
+# pandas>=1.5.0        # Advanced data analysis (for future enhancements)
+# openpyxl>=3.1.0      # Excel report generation (for future enhancements)

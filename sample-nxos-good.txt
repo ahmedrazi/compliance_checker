@@ -1,0 +1,168 @@
+!Command: show running-config
+!Time: Wed Nov 06 23:30:00 2025
+!
+
+version 9.3(10)
+
+hostname nexus-datacenter-01
+
+feature ssh
+feature scp-server
+feature ntp
+feature port-security
+no feature telnet
+
+password strength-check
+
+username admin password 5 $5$SECURE$ComplexHash123456 role network-admin
+username operator password 5 $5$SECURE$ComplexHash789012 role network-operator
+
+role name security-admin
+  rule 1 permit command show
+  rule 2 permit command configure
+
+aaa authentication login default group tacacs+ local
+aaa authentication login console group tacacs+ local
+aaa authorization commands default group tacacs+ local
+aaa accounting default group tacacs+
+
+ssh key rsa 2048
+
+copp profile strict
+
+vrf context management
+  ip route 0.0.0.0/0 10.1.1.1
+
+tacacs-server host 10.5.5.5 key 7 encrypted-key-here
+tacacs-server timeout 5
+
+snmp-server user snmpv3admin network-admin auth sha AuthPass123! priv aes-128 PrivPass456!
+
+logging server 10.2.2.2 6 use-vrf management
+logging source-interface mgmt0
+logging timestamp milliseconds
+logging level local7 6
+
+feature ntp
+ntp authenticate
+ntp authentication-key 1 md5 NtpKey123!
+ntp trusted-key 1
+ntp server 10.4.4.4 key 1 use-vrf management
+
+banner motd #
+**************************************************************************
+*                      AUTHORIZED ACCESS ONLY                            *
+*                                                                        *
+* This system is for authorized use only. All activity is monitored     *
+* and logged. Unauthorized access is prohibited and will be prosecuted. *
+**************************************************************************
+#
+
+interface mgmt0
+  ip address 10.1.1.10/24
+
+interface Ethernet1/1
+  description PRODUCTION-SERVER-01
+  switchport mode access
+  switchport access vlan 10
+  switchport port-security
+  switchport port-security maximum 2
+  switchport port-security violation shutdown
+  spanning-tree port type edge
+  spanning-tree bpduguard enable
+  storm-control broadcast level 10
+  storm-control multicast level 10
+
+interface Ethernet1/2
+  description PRODUCTION-SERVER-02
+  switchport mode access
+  switchport access vlan 10
+  switchport port-security
+  switchport port-security maximum 2
+  switchport port-security violation shutdown
+  spanning-tree port type edge
+  spanning-tree bpduguard enable
+  storm-control broadcast level 10
+  storm-control multicast level 10
+
+interface Ethernet1/3
+  description UPLINK-TO-CORE-SW1
+  switchport mode trunk
+  spanning-tree guard root
+
+interface Ethernet1/4
+  description UPLINK-TO-CORE-SW2
+  switchport mode trunk
+  spanning-tree guard root
+
+interface Ethernet1/5
+  description UNUSED-PORT
+  shutdown
+
+interface Ethernet1/6
+  description UNUSED-PORT
+  shutdown
+
+interface Ethernet1/7
+  description UNUSED-PORT
+  shutdown
+
+interface Ethernet1/8
+  description UNUSED-PORT
+  shutdown
+
+interface Vlan10
+  description PRODUCTION-VLAN
+  ip address 192.168.10.1/24
+  ip verify unicast source reachable-via rx
+
+interface loopback0
+  description ROUTER-ID
+  ip address 10.1.1.10/32
+
+line console
+  exec-timeout 10
+
+line vty
+  exec-timeout 10
+  access-class MGMT-ACCESS in
+
+ip access-list MGMT-ACCESS
+  10 permit tcp 10.0.0.0/8 any eq 22
+  20 deny ip any any
+
+ip arp timeout 300
+ip dhcp snooping
+ip dhcp snooping vlan 10-20
+
+ip arp inspection vlan 10-20
+
+spanning-tree port type edge bpduguard default
+spanning-tree port type edge bpdufilter default
+
+router ospf 1
+  router-id 10.1.1.10
+
+interface Ethernet1/9
+  description OSPF-NEIGHBOR
+  no switchport
+  ip address 10.10.10.1/30
+  ip ospf authentication message-digest
+  ip ospf message-digest-key 1 md5 OspfKey123!
+  ip router ospf 1 area 0.0.0.0
+
+router bgp 65001
+  router-id 10.1.1.10
+  neighbor 10.3.3.3 remote-as 65002
+  neighbor 10.3.3.3 password BgpPassword456!
+
+vpc domain 1
+  peer-keepalive destination 10.1.1.11 source 10.1.1.10 vrf management
+  peer-gateway
+  auto-recovery
+
+callhome
+  email-contact netadmin@company.com
+  phone-contact +1-555-0100
+
+no boot nxos bootflash:nxos.9.3.10.bin
